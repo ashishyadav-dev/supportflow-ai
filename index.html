@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>SupportFlow AI — Customer Support &amp; Triage Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      --bg-light: #f4f6fb;
+      --bg-dark: #0b0f19;
+      --surface-light: #ffffff;
+      --surface-dark: #131a2a;
+      --surface-2-light: #eef2f8;
+      --surface-2-dark: #1b2438;
+      --text-light: #111827;
+      --text-dark: #f3f4f6;
+      --muted-light: #4b5563;
+      --muted-dark: #9ca3af;
+      --border-light: #d1d5db;
+      --border-dark: #27324a;
+      --brand-light: #4f46e5;
+      --brand-dark: #818cf8;
+      --brand-text-light: #ffffff;
+      --brand-text-dark: #0b0f19;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-2: var(--surface-2-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --brand: var(--brand-light);
+      --brand-text: var(--brand-text-light);
+
+      @media (prefers-color-scheme: dark) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-2: var(--surface-2-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --brand: var(--brand-dark);
+        --brand-text: var(--brand-text-dark);
+      }
+
+      @supports (color: light-dark(white, black)) {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-text: light-dark(var(--brand-text-light), var(--brand-text-dark));
+      }
+
+      accent-color: var(--brand);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 1.5rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+    }
+
+    .brand h1 { font-size: 1.35rem; font-weight: 800; }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; }
+    .dot.ok { background: #10b981; }
+    .dot.err { background: #ef4444; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .stat-card .lbl { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+    .stat-card .val { font-size: 1.65rem; font-weight: 800; margin-top: 0.25rem; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .card h2 { font-size: 1.05rem; font-weight: 700; }
+
+    .field { display: flex; flex-direction: column; gap: 0.3rem; }
+    .field label { font-size: 0.85rem; font-weight: 600; }
+    .hint { font-size: 0.78rem; color: var(--muted); }
+
+    input, select, textarea {
+      font: inherit;
+      font-size: 0.9rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      width: 100%;
+    }
+
+    textarea { min-height: 85px; resize: vertical; }
+
+    :is(input, select, textarea):user-invalid {
+      border-color: #dc2626;
+    }
+    :is(input, select, textarea):user-valid {
+      border-color: #16a34a;
+    }
+    .error-msg {
+      display: none;
+      color: #ef4444;
+      font-size: 0.8rem;
+    }
+    :is(input, select, textarea):user-invalid + .error-msg {
+      display: block;
+    }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+    button {
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    button.primary { background: var(--brand); color: var(--brand-text); }
+    button.secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .result-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      font-size: 0.85rem;
+    }
+    .result-box:empty { display: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .b-open { background: rgba(59,130,246,0.18); color: #60a5fa; }
+    .b-auto { background: rgba(16,185,129,0.18); color: #34d399; }
+    .b-esc { background: rgba(239,68,68,0.18); color: #f87171; }
+    .b-closed { background: rgba(156,163,175,0.2); color: #9ca3af; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: end;
+    }
+    .toolbar .field { flex: 1 1 150px; }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(460px, 70vh);
+      container-type: inline-size;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.84rem;
+      text-align: left;
+      --label-1: "ID";
+      --label-2: "User / Order";
+      --label-3: "Message";
+      --label-4: "Category";
+      --label-5: "Status";
+      --label-6: "AI Reply / Note";
+      --label-7: "Action";
+    }
+
+    caption {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-2);
+    }
+
+    th, td {
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      background: var(--surface);
+      z-index: 1;
+    }
+
+    @container (width < 650px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr {
+        margin-block-end: 0.85rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 0.4rem;
+      }
+      tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        background: var(--surface-2);
+        z-index: 2;
+      }
+      td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 700; }
+      td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 700; }
+      td:nth-child(4)::before { content: var(--label-4) ": "; font-weight: 700; }
+      td:nth-child(5)::before { content: var(--label-5) ": "; font-weight: 700; }
+      td:nth-child(6)::before { content: var(--label-6) ": "; font-weight: 700; }
+      td:nth-child(7)::before { content: var(--label-7) ": "; font-weight: 700; }
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>SupportFlow AI</h1>
+        <p>FastAPI + SQLite + LangGraph Autonomous Support Console</p>
+      </div>
+      <div class="header-actions">
+        <span class="pill"><span id="health-dot" class="dot"></span><span id="health-text">Checking API...</span></span>
+        <button id="seed-btn" type="button" class="secondary">Seed Demo Data</button>
+      </div>
+    </header>
+
+    <div id="global-msg" class="result-box" role="status" aria-live="polite"></div>
+
+    <!-- Stats Row (GET /stats) -->
+    <section class="stats-grid" aria-label="Support Analytics">
+      <div class="stat-card"><div class="lbl">Total Tickets</div><div id="st-total" class="val">—</div></div>
+      <div class="stat-card"><div class="lbl">Auto-Resolved (AI)</div><div id="st-auto" class="val">—</div></div>
+      <div class="stat-card"><div class="lbl">Escalated (Human)</div><div id="st-esc" class="val">—</div></div>
+      <div class="stat-card"><div class="lbl">Open</div><div id="st-open" class="val">—</div></div>
+      <div class="stat-card"><div class="lbl">AI Auto-Resolve %</div><div id="st-rate" class="val">—</div></div>
+    </section>
+
+    <div class="main-grid">
+      <!-- Customer Submit Ticket (POST /tickets + auto poll GET /tickets/{id}) -->
+      <section class="card">
+        <h2>1. Submit Customer Ticket (POST /tickets)</h2>
+        <form id="ticket-form" novalidate>
+          <div class="row-2" style="margin-bottom:0.75rem;">
+            <div class="field">
+              <label for="t-user">User ID</label>
+              <span id="t-user-hint" class="hint">Try 1 (Ashish) or 2 (Rahul)</span>
+              <input id="t-user" type="number" min="1" required value="1" aria-describedby="t-user-hint" />
+              <div class="error-msg"><span role="img" aria-label="Error">❌</span> Enter a valid user ID (&gt;= 1).</div>
+            </div>
+            <div class="field">
+              <label for="t-order">Order ID (Optional)</label>
+              <span id="t-order-hint" class="hint">1=₹499 fail, 2=₹2999 paid</span>
+              <input id="t-order" type="number" min="1" placeholder="Optional" aria-describedby="t-order-hint" />
+              <div class="error-msg"><span role="img" aria-label="Error">❌</span> Order ID must be &gt;= 1.</div>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:0.85rem;">
+            <label for="t-msg">Complaint / Message</label>
+            <span id="t-msg-hint" class="hint">Minimum 10 characters</span>
+            <textarea id="t-msg" required minlength="10" placeholder="My payment failed and Rs 499 got debited for Mechanical Keyboard!" aria-describedby="t-msg-hint"></textarea>
+            <div class="error-msg"><span role="img" aria-label="Error">❌</span> Please write at least 10 characters.</div>
+          </div>
+
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button id="submit-ticket-btn" type="submit" class="primary">Submit &amp; Run AI Agent</button>
+            <button type="button" class="secondary" onclick="fillPreset(1, 1, 'My payment failed and Rs 499 got debited for Mechanical Keyboard!')">Auto-Resolve Preset</button>
+            <button type="button" class="secondary" onclick="fillPreset(1, 2, 'My Sony Headphones worth 2999 arrived damaged, need urgent refund!')">Escalate Preset</button>
+          </div>
+        </form>
+        <div id="ticket-live-result" class="result-box" aria-live="polite"></div>
+      </section>
+
+      <!-- Lookup Single Ticket & Order + My Tickets (GET /users/{id}/tickets) -->
+      <section class="card">
+        <h2>2. My Tickets &amp; Quick Lookup</h2>
+        <div class="row-2">
+          <div class="field">
+            <label for="lookup-ticket-id">Ticket ID (GET /tickets/{id})</label>
+            <div style="display:flex; gap:0.4rem;">
+              <input id="lookup-ticket-id" type="number" min="1" value="1" />
+              <button type="button" class="secondary" onclick="lookupTicket()">Fetch</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="lookup-order-id">Order ID (GET /orders/{id})</label>
+            <div style="display:flex; gap:0.4rem;">
+              <input id="lookup-order-id" type="number" min="1" value="1" />
+              <button type="button" class="secondary" onclick="lookupOrder()">Fetch</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <button type="button" class="secondary" onclick="loadMyTickets()">Load All My Tickets (User ID above)</button>
+        </div>
+        <div id="lookup-result" class="result-box"></div>
+        <div id="my-tickets-box" class="result-box" style="max-height:220px; overflow:auto;"></div>
+      </section>
+    </div>
+
+    <!-- Admin Panel (GET /ticket, PATCH /tickets/{id}, GET /stats) -->
+    <section class="card">
+      <h2>3. Admin Triage Console (X-API-Key Protected)</h2>
+      <div class="toolbar">
+        <div class="field">
+          <label for="admin-key">Admin API Key (x-api-key)</label>
+          <input id="admin-key" type="password" value="admin123" placeholder="Enter ADMIN_API_KEY" />
+        </div>
+        <div class="field">
+          <label for="f-status">Status</label>
+          <select id="f-status">
+            <option value="">All</option>
+            <option value="open">open</option>
+            <option value="auto_resolved">auto_resolved</option>
+            <option value="escalated">escalated</option>
+            <option value="closed">closed</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-priority">Priority</label>
+          <select id="f-priority">
+            <option value="">All</option>
+            <option value="LOW">LOW</option>
+            <option value="MEDIUM">MEDIUM</option>
+            <option value="HIGH">HIGH</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-human">Needs Human</label>
+          <select id="f-human">
+            <option value="">All</option>
+            <option value="true">true</option>
+            <option value="false">false</option>
+          </select>
+        </div>
+        <button id="load-admin-btn" type="button" class="primary">Load Tickets &amp; Stats</button>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="tickets-table-caption" class="table-wrapper">
+        <table>
+          <caption id="tickets-table-caption">Admin support tickets list</caption>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>User / Order</th>
+              <th>Message</th>
+              <th>Category / Priority</th>
+              <th>Status</th>
+              <th>AI Reply / Internal Note</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="tickets-tbody">
+            <tr><td colspan="7" style="color:var(--muted);">Enter Admin Key and click "Load Tickets &amp; Stats".</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const API_BASE = window.location.protocol === "file:" ? "http://127.0.0.1:8000" : "";
+
+    function badgeClass(st) {
+      if (st === "auto_resolved") return "b-auto";
+      if (st === "escalated") return "b-esc";
+      if (st === "closed") return "b-closed";
+      return "b-open";
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str ?? "";
+      return div.innerHTML;
+    }
+
+    function fillPreset(uid, oid, msg) {
+      document.getElementById("t-user").value = uid;
+      document.getElementById("t-order").value = oid;
+      document.getElementById("t-msg").value = msg;
+    }
+
+    async function checkHealth() {
+      const dot = document.getElementById("health-dot");
+      const txt = document.getElementById("health-text");
+      try {
+        const res = await fetch(`${API_BASE}/`);
+        const data = await res.json();
+        dot.className = "dot ok";
+        txt.textContent = `API Online (${data.status})`;
+      } catch {
+        dot.className = "dot err";
+        txt.textContent = "API Offline — Start uvicorn";
+      }
+    }
+
+    document.getElementById("seed-btn").addEventListener("click", async () => {
+      const box = document.getElementById("global-msg");
+      try {
+        const res = await fetch(`${API_BASE}/demo/seed`, { method: "POST" });
+        const data = await res.json();
+        box.textContent = `Seed: ${data.message}`;
+      } catch (err) {
+        box.textContent = `Error seeding data: ${err.message}`;
+      }
+    });
+
+    document.getElementById("ticket-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!e.target.checkValidity()) {
+        e.target.reportValidity();
+        return;
+      }
+      const btn = document.getElementById("submit-ticket-btn");
+      const out = document.getElementById("ticket-live-result");
+      const userId = Number(document.getElementById("t-user").value);
+      const orderRaw = document.getElementById("t-order").value.trim();
+      const message = document.getElementById("t-msg").value.trim();
+
+      btn.disabled = true;
+      out.textContent = "Submitting ticket...";
+
+      try {
+        const payload = { user_id: userId, message };
+        if (orderRaw) payload.order_id = Number(orderRaw);
+
+        const res = await fetch(`${API_BASE}/tickets`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed to create ticket");
+
+        document.getElementById("lookup-ticket-id").value = data.id;
+        out.innerHTML = `<strong>🎫 Ticket Created! Your Ticket ID is #${data.id}</strong> <span class="badge b-open">${escapeHtml(data.status)}</span><br/>Running LangGraph AI Agent in background — updating automatically...`;
+        loadMyTickets();
+
+        // Poll GET /tickets/{id} every 1.5s until AI finishes (max 12 tries = 18s)
+        let attempts = 0;
+        const pollTimer = setInterval(async () => {
+          attempts += 1;
+          try {
+            const r2 = await fetch(`${API_BASE}/tickets/${data.id}`);
+            const t2 = await r2.json();
+            if (t2.status !== "open" || attempts >= 12) {
+              clearInterval(pollTimer);
+              out.innerHTML = `
+                <strong>🎫 Ticket #${t2.id} ${t2.status !== "open" ? "Processed!" : "Status"}</strong>
+                <span class="badge ${badgeClass(t2.status)}">${escapeHtml(t2.status)}</span>
+                <span style="color:var(--muted); margin-left:6px;">Category: ${escapeHtml(t2.category || "—")} | Priority: ${escapeHtml(t2.priority)} | Needs Human: ${t2.needs_human}</span>
+                <div style="margin-top:6px;"><strong>AI Reply:</strong> ${escapeHtml(t2.ai_reply || "Still processing...")}</div>
+              `;
+              loadMyTickets();
+              loadAdminData();
+            }
+          } catch {
+            clearInterval(pollTimer);
+          }
+        }, 1500);
+      } catch (err) {
+        out.textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function lookupTicket() {
+      const id = document.getElementById("lookup-ticket-id").value;
+      const box = document.getElementById("lookup-result");
+      try {
+        const res = await fetch(`${API_BASE}/tickets/${id}`);
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || "Not found");
+        box.innerHTML = `
+          <strong>Ticket #${d.id}</strong> <span class="badge ${badgeClass(d.status)}">${escapeHtml(d.status)}</span><br/>
+          <span style="color:var(--muted);">Category: ${escapeHtml(d.category)} | Priority: ${escapeHtml(d.priority)} | Needs Human: ${d.needs_human}</span><br/>
+          <strong>Message:</strong> ${escapeHtml(d.message)}<br/>
+          <strong>AI Reply:</strong> ${escapeHtml(d.ai_reply || "Pending...")}
+        `;
+      } catch (err) {
+        box.textContent = `Ticket Lookup Error: ${err.message}`;
+      }
+    }
+
+    async function lookupOrder() {
+      const id = document.getElementById("lookup-order-id").value;
+      const box = document.getElementById("lookup-result");
+      try {
+        const res = await fetch(`${API_BASE}/orders/${id}`);
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || "Not found");
+        box.innerHTML = `
+          <strong>Order #${d.id} — ${escapeHtml(d.item_name)}</strong><br/>
+          Amount: ₹${d.amount} | Payment: <strong>${escapeHtml(d.payment_status)}</strong> | Delivery: <strong>${escapeHtml(d.delivery_status)}</strong>
+        `;
+      } catch (err) {
+        box.textContent = `Order Lookup Error: ${err.message}`;
+      }
+    }
+
+    async function loadAdminData() {
+      const key = document.getElementById("admin-key").value;
+      const tbody = document.getElementById("tickets-tbody");
+      const msgBox = document.getElementById("global-msg");
+
+      const params = new URLSearchParams();
+      const st = document.getElementById("f-status").value;
+      const pr = document.getElementById("f-priority").value;
+      const hm = document.getElementById("f-human").value;
+      if (st) params.set("status", st);
+      if (pr) params.set("priority", pr);
+      if (hm) params.set("need_human", hm);
+
+      try {
+        const [resList, resStats] = await Promise.all([
+          fetch(`${API_BASE}/ticket?${params.toString()}`, { headers: { "x-api-key": key } }),
+          fetch(`${API_BASE}/stats`, { headers: { "x-api-key": key } }),
+        ]);
+
+        if (!resList.ok) {
+          const err = await resList.json();
+          throw new Error(err.detail || "Unauthorized");
+        }
+
+        const tickets = await resList.json();
+        const stats = await resStats.json();
+
+        document.getElementById("st-total").textContent = stats.total_tickets;
+        document.getElementById("st-auto").textContent = stats.auto_resolved;
+        document.getElementById("st-esc").textContent = stats.escalated;
+        document.getElementById("st-open").textContent = stats.open_tickets;
+        document.getElementById("st-rate").textContent = `${stats.auto_resolve_rate_percent}%`;
+
+        if (tickets.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted);">No tickets match these filters.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = tickets.map((t) => `
+          <tr>
+            <th>#${t.id}</th>
+            <td>U:${t.user_id} / O:${t.order_id ?? "—"}</td>
+            <td>${escapeHtml(t.message)}</td>
+            <td>${escapeHtml(t.category || "—")}<br/><small>${escapeHtml(t.priority)}</small></td>
+            <td><span class="badge ${badgeClass(t.status)}">${escapeHtml(t.status)}</span></td>
+            <td>${escapeHtml(t.ai_reply || "—")}</td>
+            <td>
+              ${t.status !== "closed"
+                ? `<button type="button" class="secondary" onclick="closeTicket(${t.id})">Mark Closed</button>`
+                : `<span style="color:var(--muted);">Closed</span>`}
+            </td>
+          </tr>
+        `).join("");
+        msgBox.textContent = "";
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:#ef4444;">Admin Error: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    async function closeTicket(id) {
+      const key = document.getElementById("admin-key").value;
+      await fetch(`${API_BASE}/tickets/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", "x-api-key": key },
+        body: JSON.stringify({ status: "closed", needs_human: false }),
+      });
+      loadAdminData();
+    }
+
+    async function loadMyTickets() {
+      const uid = document.getElementById("t-user").value || 1;
+      const box = document.getElementById("my-tickets-box");
+      try {
+        const res = await fetch(`${API_BASE}/users/${uid}/tickets`);
+        const list = await res.json();
+        if (!res.ok) throw new Error(list.detail || "User not found");
+        if (list.length === 0) {
+          box.textContent = `No tickets yet for User #${uid}.`;
+          return;
+        }
+        box.innerHTML = `<strong>My Tickets (User #${uid}) — Click any to inspect:</strong><div style="margin-top:6px; display:flex; flex-direction:column; gap:6px;">` +
+          list.slice(0, 6).map((t) => `
+            <div style="padding:6px 8px; border:1px solid var(--border); border-radius:6px; cursor:pointer;" onclick="document.getElementById('lookup-ticket-id').value=${t.id}; lookupTicket();">
+              <strong>#${t.id}</strong> <span class="badge ${badgeClass(t.status)}">${escapeHtml(t.status)}</span>
+              <span style="color:var(--muted);">— ${escapeHtml(t.message.slice(0, 55))}${t.message.length > 55 ? "..." : ""}</span>
+            </div>
+          `).join("") + `</div>`;
+      } catch (err) {
+        box.textContent = `Error: ${err.message}`;
+      }
+    }
+
+    document.getElementById("load-admin-btn").addEventListener("click", loadAdminData);
+
+    checkHealth();
+    loadMyTickets();
+    loadAdminData();
+  </script>
+</body>
+</html>
