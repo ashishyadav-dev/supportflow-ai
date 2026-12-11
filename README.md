@@ -2,6 +2,12 @@
 
 > **A full-stack FastAPI + SQLite + LangGraph + Google Gemini backend** that triages customer support tickets asynchronously, checks real order/payment records in a relational database, and decides whether to **auto-resolve** with a reply or **escalate** to a human agent.
 
+## 🚀 Live Deployment (Railway)
+
+- **Web Dashboard UI:** https://supportflow-ai-production-2ff7ccdb.up.railway.app/ui
+- **Swagger API Docs:** https://supportflow-ai-production-2ff7ccdb.up.railway.app/docs
+- **Health Check:** https://supportflow-ai-production-2ff7ccdb.up.railway.app/
+
 ![SupportFlow AI Architecture](./SupportFlow_Architecture_Map.png)
 
 ---
