@@ -6,6 +6,7 @@
 
 - **Web Dashboard UI:** https://supportflow-ai-production-2ff7ccdb.up.railway.app/ui
 - **Swagger API Docs:** https://supportflow-ai-production-2ff7ccdb.up.railway.app/docs
+- **OpenAPI JSON:** https://supportflow-ai-production-2ff7ccdb.up.railway.app/openapi.json
 - **Health Check:** https://supportflow-ai-production-2ff7ccdb.up.railway.app/
 
 ![SupportFlow AI Architecture](./SupportFlow_Architecture_Map.png)
@@ -62,9 +63,28 @@ POST /tickets (Customer submits complaint)
 | `GET` | `/tickets/{ticket_id}` | Customer | Fetch ticket status, category, priority & AI reply |
 | `GET` | `/users/{user_id}/tickets` | Customer | Fetch all tickets raised by a user (newest first) |
 | `GET` | `/orders/{order_id}` | Public | Inspect order amount, payment & delivery status |
-| `GET` | `/ticket` | **Admin (`x-api-key`)** | List all tickets with `?status=`, `?priority=`, `?need_human=` filters |
+| `GET` | `/tickets` | **Admin (`x-api-key`)** | List all tickets with `?status=`, `?priority=`, `?need_human=` filters |
 | `PATCH` | `/tickets/{ticket_id}` | **Admin (`x-api-key`)** | Partial update (e.g., mark escalated ticket as `closed`) |
 | `GET` | `/stats` | **Admin (`x-api-key`)** | Live counts & AI Auto-Resolve rate % |
+
+### Quick `curl` Examples (Live API)
+
+```bash
+# Health check
+curl https://supportflow-ai-production-2ff7ccdb.up.railway.app/
+
+# Seed demo users & orders
+curl -X POST https://supportflow-ai-production-2ff7ccdb.up.railway.app/demo/seed
+
+# Submit a support ticket (triggers background LangGraph triage)
+curl -X POST https://supportflow-ai-production-2ff7ccdb.up.railway.app/tickets \
+  -H "Content-Type: application/json" \
+  -d '{"user_id": 1, "order_id": 1, "message": "Payment was deducted but order failed"}'
+
+# Admin: list tickets
+curl https://supportflow-ai-production-2ff7ccdb.up.railway.app/tickets \
+  -H "x-api-key: admin123"
+```
 
 ---
 
